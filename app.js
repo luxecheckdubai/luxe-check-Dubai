@@ -155,4 +155,42 @@ async function fetchVehicleHistory() {
 
 async function checkSafetyRecalls(make, model, year) {
     try {
-        const rd = "api.nhtsa" + ".gov";
+        const rd = "api.nhtsa" + ".gov";const res = await fetch("https://" + rd + "/recalls/recallsByVehicle?make=" + encodeURIComponent(make) + "&model=" + encodeURIComponent(model) + "&modelYear=" + encodeURIComponent(year));
+const data = await res.json();
+const count = data.Count || 0;
+const el = document.getElementById('outRecalls');
+if (count > 0 && data.results && data.results.length > 0) {
+const topComp = data.results.at(0).Component || "Safety System";
+el.innerText = count + " Open Recall(s) — Top Issue: " + topComp;
+el.className = "cell-value flag-bad";
+} else {
+el.innerText = "0 Open Safety Recalls";
+el.className = "cell-value flag-good";
+}
+} catch (e) {
+document.getElementById('outRecalls').innerText = "Recall Check Unavailable";
+}
+}
+function calculateUaeDuty() {
+const cifUsd = parseFloat(document.getElementById('cifPriceInput').value);
+const out = document.getElementById('dutyOutput');
+if (!cifUsd || cifUsd <= 0) {
+out.innerText = "Enter vehicle CIF price in USD to calculate UAE 5% Customs + 5% VAT landed cost.";
+return;
+}
+const usdToAed = 3.6725;
+const cifAed = cifUsd * usdToAed;
+const customsDutyAed = cifAed * 0.05;
+const vatAed = (cifAed + customsDutyAed) * 0.05;
+const totalLandedAed = cifAed + customsDutyAed + vatAed;
+const totalLandedUsd = totalLandedAed / usdToAed;
+out.innerHTML = "CIF: $" + cifUsd.toLocaleString() + " (AED " + Math.round(cifAed).toLocaleString() + ") • 5% Duty + 5% VAT: AED " + Math.round(customsDutyAed + vatAed).toLocaleString() + " • Total Landed: AED " + Math.round(totalLandedAed).toLocaleString() + " ($" + Math.round(totalLandedUsd).toLocaleString() + ")";
+}
+function setUnknownState(r) {
+document.getElementById('outModel').innerText = "Unrecognized VIN Structure";
+document.getElementById('outYear').innerText = "N/A"; document.getElementById('outSpec').innerText = "Unverified";
+document.getElementById('outEngine').innerText = "N/A"; document.getElementById('outTrans').innerText = "N/A";
+document.getElementById('outPlant').innerText = "N/A"; document.getElementById('outOdoAlert').innerText = r;
+document.getElementById('outOdoAlert').className = "cell-value"; document.getElementById('outRecalls').innerText = "N/A";
+document.getElementById('outAccident').innerText = "Clearance unverified."; document.getElementById('outAccident').className = "cell-value";
+}
