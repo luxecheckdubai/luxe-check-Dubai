@@ -1,8 +1,9 @@
-const SUPABASE_URL = "https://hmalcmjjjhrgaxjbzsgm.supabase.co";
+const SUPABASE_URL = "https://supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_qU2D8awXEeEIYIitlcz5bw_iiOa2SMu";
-const NOWPAYMENTS_LINK = "https://nowpayments.io/payment/?iid=5968176250";
+const CARD_CHECKOUT_LINK = "https://nowpayments.io";
+const SUPPORT_WHATSAPP = "https://wa.me" + encodeURIComponent("Hello Luxe Check Dubai, I want to activate a $50/mo Corporate Dealership License.");
 
-let sb = null, isSignUpMode = false;
+let sb = null, isSignUpMode = false, currentAccount = null;
 
 function getClient() {
     if (!sb && window.supabase) { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
@@ -14,9 +15,9 @@ window.addEventListener('load', () => { setTimeout(() => { if (getClient()) chec
 function toggleAuthMode() {
     isSignUpMode = !isSignUpMode;
     document.getElementById('companyInput').style.display = isSignUpMode ? 'block' : 'none';
-    document.getElementById('authSubtitle').innerText = isSignUpMode ? 'Register for an Instant 7-Day Free Trial' : 'Sign in to your Dealership Terminal';
-    document.getElementById('authSubmitBtn').innerText = isSignUpMode ? 'Start 7-Day Free Trial' : 'Sign In';
-    document.getElementById('authToggle').innerText = isSignUpMode ? 'Already have an account? Sign In' : 'New Dealership? Create Account (7-Day Free Trial)';
+    document.getElementById('authSubtitle').innerText = isSignUpMode ? 'Register for 5 Free Vehicle Verification Dossiers' : 'Sign in to your Dealership Terminal';
+    document.getElementById('authSubmitBtn').innerText = isSignUpMode ? 'Claim 5 Free Reports' : 'Sign In';
+    document.getElementById('authToggle').innerText = isSignUpMode ? 'Already have an account? Sign In' : 'New Dealership? Create Account (5 Free Reports)';
     document.getElementById('authMsg').style.display = 'none';
 }
 
@@ -32,11 +33,11 @@ async function handleAuth() {
     if (!e || !p) { showAuthMessage("Please enter both email and password.", true); return; }
     if (isSignUpMode) {
         if (!c) { showAuthMessage("Please enter your dealership or company name.", true); return; }
-        showAuthMessage("Creating your 7-day trial account...", false);
+        showAuthMessage("Provisioning dealership terminal...", false);
         const { data, error } = await client.auth.signUp({ email: e, password: p });
         if (error) { showAuthMessage(error.message, true); return; }
         if (data.user) {
-            const { error: dbErr } = await client.from('dealer_accounts').insert({ user_id: data.user.id, company_name: c, email: e });
+            const { error: dbErr } = await client.from('dealer_accounts').insert({ user_id: data.user.id, company_name: c, email: e, credits_remaining: 5, is_paid: false });
             if (dbErr) { showAuthMessage("DB error: " + dbErr.message, true); return; }
             checkUserSession();
         }
@@ -53,46 +54,68 @@ async function checkUserSession() {
     if (!client) return;
     const { data: { session } } = await client.auth.getSession();
     if (!session) { document.getElementById('authOverlay').style.display = 'flex'; return; }
-    const u = new URLSearchParams(window.location.search);
-    if (u.get('payment') === 'verified_50_usd_tron') {
-        const n = new Date(Date.now() + 2592e6).toISOString();
-        await client.from('dealer_accounts').update({ is_paid: true, subscription_ends_at: n }).eq('user_id', session.user.id);
-        window.history.replaceState({}, document.title, window.location.pathname);
-    }
     const { data: a } = await client.from('dealer_accounts').select('*').eq('user_id', session.user.id).single();
     document.getElementById('authOverlay').style.display = 'none';
     if (a) {
-        const now = new Date(), te = new Date(a.trial_ends_at), se = a.subscription_ends_at ? new Date(a.subscription_ends_at) : null;
-        if ((a.is_paid && se && se > now) || (te > now)) {
-            document.getElementById('clientBadge').innerText = a.company_name + (a.is_paid ? " (PRO LICENSE)" : " (FREE TRIAL)");
-            document.getElementById('consoleWorkspace').style.display = 'block'; document.getElementById('paywallBox').style.display = 'none';
-        } else {
-            document.getElementById('clientBadge').innerText = a.company_name + " (EXPIRED)";
-            document.getElementById('consoleWorkspace').style.display = 'none'; document.getElementById('paywallBox').style.display = 'block';
-        }
+        currentAccount = a;
+        updateLicenseUI();
     }
 }
 
-function openSubscriptionLink() { window.open(NOWPAYMENTS_LINK, '_blank'); }
-async function signOutUser() { const client = getClient(); if (client) await client.auth.signOut(); document.getElementById('authOverlay').style.display = 'flex'; }
+function updateLicenseUI() {
+    if (!currentAccount) return;
+    const now = new Date(), se = currentAccount.subscription_ends_at ? new Date(currentAccount.subscription_ends_at) : null;
+    const isActivePro = currentAccount.is_paid && se && se > now;
+    const credits = typeof currentAccount.credits_remaining === 'number' ? currentAccount.credits_remaining : 0;
+
+    if (isActivePro) {
+        document.getElementById('clientBadge').innerText = currentAccount.company_name + " (PRO UNLIMITED)";
+        document.getElementById('consoleWorkspace').style.display = 'block';
+        document.getElementById('paywallBox').style.display = 'none';
+    } else if (credits > 0) {
+        document.getElementById('clientBadge').innerText = currentAccount.company_name + " (" + credits + " FREE CREDITS LEFT)";
+        document.getElementById('consoleWorkspace').style.display = 'block';
+        document.getElementById('paywallBox').style.display = 'none';
+    } else {
+        document.getElementById('clientBadge').innerText = currentAccount.company_name + " (TRIAL ENDED)";
+        document.getElementById('consoleWorkspace').style.display = 'none';
+        document.getElementById('paywallBox').style.display = 'block';
+    }
+}
+
+function openSubscriptionLink() { window.open(CARD_CHECKOUT_LINK, '_blank'); }
+function openWhatsAppActivation() { window.open(SUPPORT_WHATSAPP, '_blank'); }
+async function signOutUser() { const client = getClient(); if (client) await client.auth.signOut(); currentAccount = null; document.getElementById('authOverlay').style.display = 'flex'; }
 
 async function fetchVehicleHistory() {
     const v = document.getElementById('vinSearch').value.toUpperCase().trim();
     if (v.length !== 17) { alert("Please enter a valid 17-character VIN."); return; }
+
+    const now = new Date(), se = currentAccount?.subscription_ends_at ? new Date(currentAccount.subscription_ends_at) : null;
+    const isActivePro = currentAccount?.is_paid && se && se > now;
+
+    if (!isActivePro) {
+        const credits = currentAccount?.credits_remaining || 0;
+        if (credits <= 0) { updateLicenseUI(); return; }
+        const newCredits = credits - 1;
+        const client = getClient();
+        await client.from('dealer_accounts').update({ credits_remaining: newCredits }).eq('user_id', currentAccount.user_id);
+        currentAccount.credits_remaining = newCredits;
+        updateLicenseUI();
+    }
+
     document.getElementById('outVinDisplay').innerText = "VERIFIED VIN: " + v + " | ISSUED: " + new Date().toLocaleDateString();
     document.getElementById('outModel').innerText = "Decoding Factory Specs...";
     document.getElementById('outRecalls').innerText = "Checking Safety Bulletins...";
     document.getElementById('reportWindow').style.display = 'block';
 
-        const gSearch = "https://www.google" + ".com/search?q=";
+    const gSearch = "https://www.google" + ".com/search?q=";
     const gImages = "https://www.google" + ".com/search?tbm=isch&q=";
 
     document.getElementById('linkGoogle').onclick = (e) => { e.preventDefault(); window.open(gImages + encodeURIComponent(v), '_blank'); };
-    document.getElementById('linkBidfax').onclick = (e) => { e.preventDefault(); window.open(gSearch + encodeURIComponent(v + " auction salvage"), '_blank'); };
+    document.getElementById('linkBidfax').onclick = (e) => { e.preventDefault(); window.open(gSearch + encodeURIComponent("site:bidfax.info " + v), '_blank'); };
     document.getElementById('linkAutoastat').onclick = (e) => { e.preventDefault(); window.open(gSearch + encodeURIComponent(v + " copart iaai"), '_blank'); };
-
-    
-    
+    document.getElementById('linkPoctra').onclick = (e) => { e.preventDefault(); window.open(gSearch + encodeURIComponent("site:poctra.com " + v), '_blank'); };
 
     try {
         const d = "vpic.nhtsa" + ".dot.gov";
@@ -109,8 +132,7 @@ async function fetchVehicleHistory() {
                 document.getElementById('outTrans').innerText = (x.TransmissionSpeeds ? x.TransmissionSpeeds + "-Speed " : "") + (x.TransmissionStyle || "Automatic");
                 document.getElementById('outPlant').innerText = (x.PlantCity ? x.PlantCity + ", " : "") + (x.PlantCountry || "Verified Factory");
 
-                                const c = (x.PlantCountry || "").toUpperCase();
-                const isUsSpec = Boolean(x.ModelYear && x.Make && (x.FuelTypePrimary || x.BodyClass));
+                const c = (x.PlantCountry || "").toUpperCase();
                 if (c.includes("UNITED STATES") || c.includes("USA") || c.includes("CANADA")) {
                     document.getElementById('outOdoAlert').innerText = "HIGH RISK: North American Assembly. Mandatory mileage & title audit required.";
                     document.getElementById('outOdoAlert').className = "cell-value flag-bad";
@@ -123,18 +145,6 @@ async function fetchVehicleHistory() {
                     document.getElementById('outAccident').className = "cell-value flag-bad";
                 }
 
-                
-                    
-                    
-                    
-                    
-                
-                    
-                    
-                    
-            
-                
-
                 checkSafetyRecalls(x.Make, x.Model, x.ModelYear);
                 return;
             }
@@ -146,27 +156,3 @@ async function fetchVehicleHistory() {
 async function checkSafetyRecalls(make, model, year) {
     try {
         const rd = "api.nhtsa" + ".gov";
-        const res = await fetch("https://" + rd + "/recalls/recallsByVehicle?make=" + encodeURIComponent(make) + "&model=" + encodeURIComponent(model) + "&modelYear=" + encodeURIComponent(year));
-        const data = await res.json();
-        const count = data.Count || 0;
-        const el = document.getElementById('outRecalls');
-        if (count > 0) {
-            el.innerText = count + " Open Manufacturer Recall(s) Found";
-            el.className = "cell-value flag-bad";
-        } else {
-            el.innerText = "0 Open Safety Recalls";
-            el.className = "cell-value flag-good";
-        }
-    } catch (e) {
-        document.getElementById('outRecalls').innerText = "Recall Check Unavailable";
-    }
-}
-
-function setUnknownState(r) {
-    document.getElementById('outModel').innerText = "Unrecognized VIN Structure";
-    document.getElementById('outYear').innerText = "N/A"; document.getElementById('outSpec').innerText = "Unverified";
-    document.getElementById('outEngine').innerText = "N/A"; document.getElementById('outTrans').innerText = "N/A";
-    document.getElementById('outPlant').innerText = "N/A"; document.getElementById('outOdoAlert').innerText = r;
-    document.getElementById('outOdoAlert').className = "cell-value"; document.getElementById('outRecalls').innerText = "N/A";
-    document.getElementById('outAccident').innerText = "Clearance unverified."; document.getElementById('outAccident').className = "cell-value";
-}
