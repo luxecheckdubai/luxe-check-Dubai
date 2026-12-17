@@ -10,9 +10,10 @@
 .auth-box{background:#161820;border:1px solid #252836;border-radius:12px;padding:36px;width:90%;max-width:420px;text-align:center}
 .auth-logo{font-size:22px;font-weight:700;color:#ffbc00;margin-bottom:8px}.auth-sub{font-size:13px;color:#a5a8b6;margin-bottom:22px}
 .auth-input{width:100%;background:#1f222a;border:1px solid #252836;border-radius:8px;padding:13px;font-size:14px;color:#fff;margin-bottom:12px}
-.auth-btn{width:100%;background:#ffbc00;color:#0d0e12;border:none;border-radius:8px;padding:13px;font-size:15px;font-weight:700;cursor:pointer}
+.auth-btn{width:100%;background:#ffbc00;color:#0d0e12;border:none;border-radius:8px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px}
+.auth-btn-alt{width:100%;background:#1f222a;color:#2ecc71;border:1px solid #2ecc71;border-radius:8px;padding:12px;font-size:14px;font-weight:600;cursor:pointer}
 .auth-toggle{margin-top:16px;font-size:13px;color:#a5a8b6;cursor:pointer;text-decoration:underline}.auth-msg{font-size:13px;margin-top:12px;display:none}
-.paywall-box{background:#161820;border:1px solid #ff4a4a;border-radius:12px;padding:35px;text-align:center;max-width:500px;margin:40px auto;display:none}
+.paywall-box{background:#161820;border:1px solid #ff4a4a;border-radius:12px;padding:35px;text-align:center;max-width:520px;margin:40px auto;display:none}
 .sidebar{width:250px;background:#161820;border-right:1px solid #252836;display:flex;flex-direction:column;padding:25px 18px}
 .logo{font-size:20px;font-weight:700;color:#ffbc00;margin-bottom:35px}.nav-item{padding:12px 14px;border-radius:8px;color:#a5a8b6;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:8px}
 .nav-item.active,.nav-item:hover{background:#252836;color:#fff}.main-content{flex:1;display:flex;flex-direction:column;padding:36px;overflow-y:auto}
@@ -30,18 +31,21 @@
 .data-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:22px}
 .data-cell{background:#1f222a;padding:14px;border-radius:8px;border:1px solid #252836}.cell-label{font-size:12px;color:#a5a8b6;margin-bottom:5px}
 .cell-value{font-size:14px;font-weight:600;color:#fff}.flag-bad{color:#ff4a4a}.flag-good{color:#2ecc71}
+.duty-box{background:#1f222a;border:1px solid #252836;border-radius:8px;padding:16px;margin-bottom:22px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.duty-input{background:#13151c;border:1px solid #3a3f52;color:#fff;padding:10px 14px;border-radius:6px;width:180px;font-size:14px;font-weight:600}
+.duty-res{font-size:13px;color:#e4e6eb}
 .photo-tools{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
 .photo-link{background:#1f222a;border:1px solid #3a3f52;color:#e4e6eb;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none}
 .photo-link:hover{border-color:#ffbc00;color:#ffbc00}
-@media print{body{background:#fff;color:#000;height:auto;overflow:visible}.sidebar,.search-container,.pdf-btn,.photo-tools,.auth-overlay{display:none!important}.main-content{padding:0}.report-window{border:1px solid #ccc;background:#fff;display:block!important}.data-cell{background:#f8f9fa;border:1px solid #ddd}.cell-value{color:#000}.section-title{color:#b8860b}}
+@media print{body{background:#fff;color:#000;height:auto;overflow:visible}.sidebar,.search-container,.pdf-btn,.photo-tools,.auth-overlay,.no-print{display:none!important}.main-content{padding:0}.report-window{border:1px solid #ccc;background:#fff;display:block!important}.data-cell,.duty-box{background:#f8f9fa;border:1px solid #ddd}.cell-value,.duty-res{color:#000}.section-title{color:#b8860b}}
 </style>
 </head>
 <body>
-<div id="authOverlay" class="auth-overlay"><div class="auth-box"><div class="auth-logo">🏁 LUXE CHECK DUBAI</div><div id="authSubtitle" class="auth-sub">Sign in to your Dealership Terminal</div><input type="text" id="companyInput" class="auth-input" placeholder="Dealership / Company Name" style="display:none;"><input type="email" id="emailInput" class="auth-input" placeholder="Business Email Address"><input type="password" id="passwordInput" class="auth-input" placeholder="Password (min 6 characters)"><button id="authSubmitBtn" onclick="handleAuth()" class="auth-btn">Sign In</button><div id="authToggle" onclick="toggleAuthMode()" class="auth-toggle">New Dealership? Create Account (7-Day Free Trial)</div><div id="authMsg" class="auth-msg"></div></div></div>
-<div class="sidebar"><div class="logo">🏁 LUXE CHECK</div><div class="nav-item active">📊 VIN Intelligence Engine</div><div class="nav-item" onclick="openSubscriptionLink()">💳 Upgrade ($50 USDT/Crypto)</div><div class="nav-item" onclick="signOutUser()">🔒 Sign Out</div></div>
+<div id="authOverlay" class="auth-overlay"><div class="auth-box"><div class="auth-logo">🏁 LUXE CHECK DUBAI</div><div id="authSubtitle" class="auth-sub">Sign in to your Dealership Terminal</div><input type="text" id="companyInput" class="auth-input" placeholder="Dealership / Company Name" style="display:none;"><input type="email" id="emailInput" class="auth-input" placeholder="Business Email Address"><input type="password" id="passwordInput" class="auth-input" placeholder="Password (min 6 characters)"><button id="authSubmitBtn" onclick="handleAuth()" class="auth-btn">Sign In</button><div id="authToggle" onclick="toggleAuthMode()" class="auth-toggle">New Dealership? Create Account (5 Free Reports)</div><div id="authMsg" class="auth-msg"></div></div></div>
+<div class="sidebar"><div class="logo">🏁 LUXE CHECK</div><div class="nav-item active">📊 VIN Intelligence Engine</div><div class="nav-item" onclick="openSubscriptionLink()">💳 Upgrade Pro ($50/mo)</div><div class="nav-item" onclick="openWhatsAppActivation()">💬 Corporate Support</div><div class="nav-item" onclick="signOutUser()">🔒 Sign Out</div></div>
 <div class="main-content">
 <div class="header"><h1>Vehicle History Intelligence Console</h1><div id="clientBadge" class="client-badge">Loading...</div></div>
-<div id="paywallBox" class="paywall-box"><h2 style="color:#ff4a4a;margin-bottom:12px;">Your 7-Day Free Trial Has Ended</h2><p style="color:#a5a8b6;font-size:14px;margin-bottom:24px;">Upgrade to an unlimited Corporate License for $50 USD (USDT / Crypto) per month to continue verifying imported vehicles.</p><button onclick="openSubscriptionLink()" class="auth-btn">Pay $50 USD (USDT / Crypto) Now</button></div>
+<div id="paywallBox" class="paywall-box"><h2 style="color:#ff4a4a;margin-bottom:12px;">Free Trial Credits Used (0 Left)</h2><p style="color:#a5a8b6;font-size:14px;margin-bottom:24px;line-height:1.5;">Upgrade to an unlimited Corporate License for <strong>$50 USD / month</strong> to continue verifying imported vehicles and generating official PDF dossiers.</p><button onclick="openSubscriptionLink()" class="auth-btn">💳 Pay $50 USD via Card / Apple Pay</button><button onclick="openWhatsAppActivation()" class="auth-btn-alt">💬 Corporate Invoice / USDT Activation</button></div>
 <div id="consoleWorkspace">
 <div class="search-container"><span class="search-label">Enter ANY Valid 17-Character Western Vehicle VIN</span><div class="search-box-row"><input type="text" id="vinSearch" class="vin-input" placeholder="ENTER LIVE 17-DIGIT VIN" maxlength="17"><button onclick="fetchVehicleHistory()" class="search-btn">Verify History</button></div></div>
 <div id="reportWindow" class="report-window">
@@ -61,11 +65,17 @@
 <div class="data-cell"><div class="cell-label">Open Safety Recalls</div><div id="outRecalls" class="cell-value">-</div></div>
 <div class="data-cell"><div class="cell-label">Salvage / Export Risk</div><div id="outAccident" class="cell-value">-</div></div>
 </div>
+<div class="section-title">🇦🇪 UAE Import Duty & Landed Cost Estimator (Jebel Ali / Al Aweer)</div>
+<div class="duty-box">
+<input type="number" id="cifPriceInput" class="duty-input no-print" placeholder="Vehicle CIF ($ USD)" oninput="calculateUaeDuty()">
+<div id="dutyOutput" class="duty-res">Enter vehicle CIF price in USD to calculate UAE 5% Customs + 5% VAT landed cost.</div>
+</div>
 <div class="section-title">📸 Live Salvage Auction & Crash Photo Scan</div>
 <div class="photo-tools">
 <a id="linkGoogle" href="#" target="_blank" class="photo-link">🔍 Scan Google Images for Crash Photos</a>
 <a id="linkBidfax" href="#" target="_blank" class="photo-link">🔨 Check Bidfax Auction Archive</a>
 <a id="linkAutoastat" href="#" target="_blank" class="photo-link">🚗 Check AutoAstat / Copart Logs</a>
+<a id="linkPoctra" href="#" target="_blank" class="photo-link">📸 Check Poctra Salvage Archive</a>
 </div>
 </div></div></div>
 <script src="app.js"></script>
