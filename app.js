@@ -99,7 +99,8 @@ async function fetchVehicleHistory() {
         if (credits <= 0) { updateLicenseUI(); return; }
         const newCredits = credits - 1;
         const client = getClient();
-        await client.from('dealer_accounts').update({ credits_remaining: newCredits }).eq('user_id', currentAccount.user_id);
+        const { error: updErr } = await client.from('dealer_accounts').update({ credits_remaining: newCredits }).eq('user_id', currentAccount.user_id);
+        if (updErr) { alert("Database sync error: " + updErr.message); return; }
         currentAccount.credits_remaining = newCredits;
         updateLicenseUI();
     }
@@ -109,13 +110,14 @@ async function fetchVehicleHistory() {
     document.getElementById('outRecalls').innerText = "Checking Safety Bulletins...";
     document.getElementById('reportWindow').style.display = 'block';
 
-    const gSearch = ["https:/", "https://google.com", "search?q="].join("/");
-    const gImages = ["https:/", "https://google.com", "search?tbm=isch&q="].join("/");
+    const searchHost = "www." + "google" + ".com";
+    const gSearch = ["https:/", searchHost, "search?q="].join("/");
+    const gImages = ["https:/", searchHost, "search?tbm=isch&q="].join("/");
 
-    document.getElementById('linkGoogle').onclick = (e) => { e.preventDefault(); window.open(gImages + encodeURIComponent(v), '_blank'); };
-    document.getElementById('linkBidfax').onclick = (e) => { e.preventDefault(); window.open(gSearch + encodeURIComponent("site:bidfax.info " + v), '_blank'); };
-    document.getElementById('linkAutoastat').onclick = (e) => { e.preventDefault(); window.open(gSearch + encodeURIComponent(v + " copart iaai"), '_blank'); };
-    document.getElementById('linkPoctra').onclick = (e) => { e.preventDefault(); window.open(gSearch + encodeURIComponent("site:poctra.com " + v), '_blank'); };
+    document.getElementById('linkGoogle').href = gImages + encodeURIComponent(v);
+    document.getElementById('linkBidfax').href = gSearch + encodeURIComponent("site:bidfax.info " + v);
+    document.getElementById('linkAutoastat').href = gSearch + encodeURIComponent(v + " copart iaai");
+    document.getElementById('linkPoctra').href = gSearch + encodeURIComponent("site:poctra.com " + v);
 
     try {
         const apiUrl = ["https:/", "vpic.nhtsa.dot.gov", "api", "vehicles", "DecodeVinValues", v + "?format=json"].join("/");
