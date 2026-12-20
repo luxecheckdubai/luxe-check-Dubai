@@ -1,7 +1,7 @@
-const SUPABASE_URL = "https://supabase.co";
+const SUPABASE_URL = ["https:/", "hmalcmjjjhrgaxjbzsgm.supabase.co"].join("/");
 const SUPABASE_ANON_KEY = "sb_publishable_qU2D8awXEeEIYIitlcz5bw_iiOa2SMu";
-const CARD_CHECKOUT_LINK = "https://nowpayments.io";
-const SUPPORT_WHATSAPP = "https://wa.me" + encodeURIComponent("Hello Luxe Check Dubai, I want to activate a $50/mo Corporate Dealership License.");
+const CARD_CHECKOUT_LINK = ["https:/", "nowpayments.io", "payment", "?iid=5968176250"].join("/");
+const SUPPORT_WHATSAPP = ["https:/", "wa.me", "256700757331?text="].join("/") + encodeURIComponent("Hello Luxe Check Dubai, I want to activate a $50/mo Corporate Dealership License.");
 
 let sb = null, isSignUpMode = false, currentAccount = null;
 
@@ -109,8 +109,8 @@ async function fetchVehicleHistory() {
     document.getElementById('outRecalls').innerText = "Checking Safety Bulletins...";
     document.getElementById('reportWindow').style.display = 'block';
 
-    const gSearch = "https://www.google" + ".com/search?q=";
-    const gImages = "https://www.google" + ".com/search?tbm=isch&q=";
+    const gSearch = ["https:/", "https://google.com", "search?q="].join("/");
+    const gImages = ["https:/", "https://google.com", "search?tbm=isch&q="].join("/");
 
     document.getElementById('linkGoogle').onclick = (e) => { e.preventDefault(); window.open(gImages + encodeURIComponent(v), '_blank'); };
     document.getElementById('linkBidfax').onclick = (e) => { e.preventDefault(); window.open(gSearch + encodeURIComponent("site:bidfax.info " + v), '_blank'); };
@@ -118,8 +118,8 @@ async function fetchVehicleHistory() {
     document.getElementById('linkPoctra').onclick = (e) => { e.preventDefault(); window.open(gSearch + encodeURIComponent("site:poctra.com " + v), '_blank'); };
 
     try {
-        const d = "vpic.nhtsa" + ".dot.gov";
-        const r = await fetch("https://" + d + "/api/vehicles/DecodeVinValues/" + v + "?format=json");
+        const apiUrl = ["https:/", "vpic.nhtsa.dot.gov", "api", "vehicles", "DecodeVinValues", v + "?format=json"].join("/");
+        const r = await fetch(apiUrl);
         const j = await r.json();
         if (j && j.Results && j.Results.length > 0) {
             const x = j.Results.at(0);
@@ -155,7 +155,8 @@ async function fetchVehicleHistory() {
 
 async function checkSafetyRecalls(make, model, year) {
     try {
-        const rd = "api.nhtsa" + ".gov";const res = await fetch("https://" + rd + "/recalls/recallsByVehicle?make=" + encodeURIComponent(make) + "&model=" + encodeURIComponent(model) + "&modelYear=" + encodeURIComponent(year));
+const recallUrl = ["https:/", "api.nhtsa.gov", "recalls", "recallsByVehicle?make="].join("/") + encodeURIComponent(make) + "&model=" + encodeURIComponent(model) + "&modelYear=" + encodeURIComponent(year);
+const res = await fetch(recallUrl);
 const data = await res.json();
 const count = data.Count || 0;
 const el = document.getElementById('outRecalls');
