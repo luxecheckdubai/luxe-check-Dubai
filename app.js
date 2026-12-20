@@ -1,7 +1,7 @@
 const SUPABASE_URL = "https://supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_qU2D8awXEeEIYIitlcz5bw_iiOa2SMu";
 const CARD_CHECKOUT_LINK = "https://nowpayments.io";
-const SUPPORT_WHATSAPP = "https://wa.me" + encodeURIComponent("Hello Luxe Check Dubai, please send a $50/mo Corporate Card / Bank Invoice for our dealership license.");
+const SUPPORT_WHATSAPP = "https://wa.me" + encodeURIComponent("Hello Luxe Check Dubai, I want to activate a $50/mo Corporate Dealership License.");
 
 let sb = null, isSignUpMode = false, currentAccount = null;
 
