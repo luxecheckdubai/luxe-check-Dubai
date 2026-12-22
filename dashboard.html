@@ -78,4 +78,24 @@ body{flex-direction:column;height:auto;min-height:100vh;overflow-y:auto}
 <div class="data-cell"><div class="cell-label">Open Safety Recalls</div><div id="outRecalls" class="cell-value">-</div></div>
 <div class="data-cell"><div class="cell-label">Salvage / Export Risk</div><div id="outAccident" class="cell-value">-</div></div>
 </div>
-
+<script>
+const bottomHtml = [
+  '<div class="section-title">UAE Import Duty &amp; Landed Cost Estimator (Jebel Ali / Al Aweer)</div>',
+  '<div class="duty-box">',
+  '<input type="number" id="cifPriceInput" class="duty-input no-print" placeholder="Vehicle CIF ($ USD)" oninput="calculateUaeDuty()">',
+  '<div id="dutyOutput" class="duty-res">Enter vehicle CIF price in USD to calculate UAE 5% Customs + 5% VAT landed cost.</div>',
+  '</div>',
+  '<div class="section-title">Live Salvage Auction &amp; Crash Photo Scan</div>',
+  '<div class="photo-tools">',
+  '<a id="linkGoogle" href="#" target="_blank" class="photo-link">Scan Google Images for Crash Photos</a>',
+  '<a id="linkBidfax" href="#" target="_blank" class="photo-link">Check Bidfax Auction Archive</a>',
+  '<a id="linkAutoastat" href="#" target="_blank" class="photo-link">Check AutoAstat / Copart Logs</a>',
+  '<a id="linkPoctra" href="#" target="_blank" class="photo-link">Check Poctra Salvage Archive</a>',
+  '</div>',
+  '</div></div></div>'
+].join('');
+document.getElementById('reportWindow').insertAdjacentHTML('beforeend', bottomHtml);
+</script>
+<script src="app.js"></script>
+</body>
+</html>
